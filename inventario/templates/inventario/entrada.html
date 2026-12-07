@@ -1,0 +1,145 @@
+{% extends "inventario/base.html" %}
+
+{% block title %}Registro de Entrada{% endblock %}
+{% block page_title %}Registro de Entrada{% endblock %}
+
+{% block content %}
+    <form id="lote-form" method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="itens" id="itens-json">
+
+        <section class="panel">
+            <div class="form-grid">
+                <div class="field">
+                    <label for="reagente">Nome do reagente</label>
+                    <input type="text" id="reagente" name="reagente" maxlength="150" required>
+                </div>
+                <div class="field">
+                    <label for="fispq">FISPQ</label>
+                    <input type="text" id="fispq" name="fispq" maxlength="50" required>
+                </div>
+                <div class="field">
+                    <label for="quantidade">Quantidade</label>
+                    <input type="number" id="quantidade" name="quantidade" min="1" required>
+                </div>
+                <div class="field">
+                    <label for="validade">Validade</label>
+                    <input type="date" id="validade" name="validade" required>
+                </div>
+
+                <div class="field">
+                    <label for="coordenacao">Coordenação</label>
+                    <select id="coordenacao" name="coordenacao" required>
+                        <option value="">Selecione</option>
+                        {% for valor, rotulo in coordenacoes %}
+                            <option value="{{ valor }}">{{ rotulo }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="controlador">Controlador</label>
+                    <select id="controlador" name="controlador" required>
+                        <option value="">Selecione</option>
+                        {% for valor, rotulo in controladores %}
+                            <option value="{{ valor }}">{{ rotulo }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="armario_estante">Armário</label>
+                    <input type="text" id="armario_estante" name="armario_estante" maxlength="50" required>
+                </div>
+                <div class="field">
+                    <label for="unidade">Unidade</label>
+                    <input type="text" id="unidade" name="unidade" maxlength="30" required>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-primary" id="lote-limpar">Limpar</button>
+                <button type="button" class="btn btn-primary" id="lote-adicionar">Adicionar</button>
+            </div>
+        </section>
+
+        <section class="table-panel">
+            <div class="table-scroll">
+                <table class="data-table lote-table">
+                    <thead>
+                        <tr>
+                            <th>Reagente</th>
+                            <th>FISPQ</th>
+                            <th>Armário</th>
+                            <th>Coordenação</th>
+                            <th>Unidade</th>
+                            <th>Validade</th>
+                            <th>Quantidade</th>
+                            <th>Controlador</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lote-body"></tbody>
+                </table>
+            </div>
+            <p class="table-hint" id="lote-vazio">Nenhum item adicionado ao lote.</p>
+
+            <div class="table-actions">
+                <div class="actions-left">
+                    <button type="button" class="btn btn-danger" id="lote-excluir">Excluir</button>
+                    <button type="button" class="btn btn-secondary" id="lote-editar">Editar</button>
+                </div>
+                <button type="submit" class="btn btn-primary" id="lote-finalizar">Finalizar</button>
+            </div>
+        </section>
+    </form>
+
+    {{ itens|json_script:"itens-iniciais" }}
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            new LoteManager({
+                formId: "lote-form",
+                hiddenId: "itens-json",
+                bodyId: "lote-body",
+                emptyId: "lote-vazio",
+                addButtonId: "lote-adicionar",
+                clearButtonId: "lote-limpar",
+                deleteButtonId: "lote-excluir",
+                editButtonId: "lote-editar",
+                finalizeButtonId: "lote-finalizar",
+                fields: {
+                    reagente: "reagente",
+                    fispq: "fispq",
+                    armario_estante: "armario_estante",
+                    coordenacao: "coordenacao",
+                    unidade: "unidade",
+                    validade: "validade",
+                    quantidade: "quantidade",
+                    controlador: "controlador"
+                },
+                columns: [
+                    { key: "reagente", label: "Reagente" },
+                    { key: "fispq", label: "FISPQ" },
+                    { key: "armario_estante", label: "Armário" },
+                    { key: "coordenacao", label: "Coordenação" },
+                    { key: "unidade", label: "Unidade" },
+                    { key: "validade", label: "Validade", type: "date" },
+                    { key: "quantidade", label: "Quantidade" },
+                    { key: "controlador", label: "Controlador" }
+                ],
+                dateFields: ["validade"],
+                labels: {
+                    reagente: "Nome do reagente",
+                    fispq: "FISPQ",
+                    quantidade: "Quantidade",
+                    validade: "Validade",
+                    coordenacao: "Coordenação",
+                    controlador: "Controlador",
+                    armario_estante: "Armário",
+                    unidade: "Unidade"
+                },
+                initialDataId: "itens-iniciais"
+            });
+        });
+    </script>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "inventario/base.html" %}
+
+{% block title %}Cadastro de Responsável{% endblock %}
+{% block page_title %}Cadastro de Responsável{% endblock %}
+
+{% block content %}
+    <section class="narrow-wrapper">
+        <div class="table-panel">
+            <div class="table-scroll">
+                <table class="data-table responsavel-table">
+                    <thead>
+                        <tr>
+                            <th>Coordenação</th>
+                            <th>Nome</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for responsavel in responsaveis %}
+                            <tr class="selectable-row"
+                                data-id="{{ responsavel.pk }}"
+                                data-nome="{{ responsavel.nome }}"
+                                data-coordenacao="{{ responsavel.coordenacao }}"
+                                tabindex="0">
+                                <td>{{ responsavel.get_coordenacao_display }}</td>
+                                <td>{{ responsavel.nome }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="2" class="empty-state">Nenhum responsável cadastrado.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <p class="table-hint">Clique em um responsável para selecioná-lo e substituí-lo.</p>
+        </div>
+
+        <div class="panel responsavel-panel">
+            <h2 class="panel-title">Cadastrar:</h2>
+            <p class="panel-note">
+                Observação: podem ser cadastrados até {{ limite }} responsáveis técnicos por coordenação.
+                Selecione o usuário que deseja substituir antes de atualizar.
+            </p>
+
+            <form method="post" class="responsavel-form">
+                {% csrf_token %}
+                {{ form.responsavel_id }}
+
+                <div class="field field-stacked">
+                    <label for="{{ form.nome.id_for_label }}">Nome:</label>
+                    {{ form.nome }}
+                    {% if form.nome.errors %}<span class="field-error">{{ form.nome.errors.0 }}</span>{% endif %}
+                </div>
+
+                <div class="field field-stacked">
+                    <label for="{{ form.senha.id_for_label }}">Senha:</label>
+                    {{ form.senha }}
+                    {% if form.senha.errors %}<span class="field-error">{{ form.senha.errors.0 }}</span>{% endif %}
+                    <span class="field-help">Ao substituir um responsável, deixe em branco para manter a senha atual.</span>
+                </div>
+
+                <div class="field field-stacked">
+                    <label for="{{ form.coordenacao.id_for_label }}">Coordenação:</label>
+                    {{ form.coordenacao }}
+                    {% if form.coordenacao.errors %}<span class="field-error">{{ form.coordenacao.errors.0 }}</span>{% endif %}
+                </div>
+
+                <div class="coord-status">
+                    {% for item in contagens %}
+                        <span>{{ item.rotulo }}: {{ item.quantidade }}/{{ limite }}</span>
+                    {% endfor %}
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-wide">Atualizar</button>
+            </form>
+        </div>
+    </section>
+{% endblock %}

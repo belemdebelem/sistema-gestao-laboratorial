@@ -1,0 +1,79 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Gestão Laboratorial{% endblock %} | MPEG</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-logo">
+                <img src="{% static 'img/Logo_do_Museu_Goeldi.png' %}" alt="Logo do Museu Paraense Emílio Goeldi">
+            </div>
+
+            <nav class="sidebar-nav" aria-label="Navegação principal">
+                <a class="nav-btn {% if request.resolver_match.url_name == 'index' %}is-active{% endif %}"
+                   href="{% url 'inventario:index' %}"
+                   {% if request.resolver_match.url_name == 'index' %}aria-current="page"{% endif %}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+                    <span>Página Inicial</span>
+                </a>
+                <a class="nav-btn {% if request.resolver_match.url_name == 'entrada' %}is-active{% endif %}"
+                   href="{% url 'inventario:entrada' %}"
+                   {% if request.resolver_match.url_name == 'entrada' %}aria-current="page"{% endif %}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+                    <span>Registro de Entrada</span>
+                </a>
+                <a class="nav-btn {% if request.resolver_match.url_name == 'saida' %}is-active{% endif %}"
+                   href="{% url 'inventario:saida' %}"
+                   {% if request.resolver_match.url_name == 'saida' %}aria-current="page"{% endif %}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg>
+                    <span>Controle de Saída</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a class="nav-btn {% if request.resolver_match.url_name == 'responsaveis' %}is-active{% endif %}"
+                   href="{% url 'inventario:responsaveis' %}"
+                   {% if request.resolver_match.url_name == 'responsaveis' %}aria-current="page"{% endif %}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                    <span>Cadastro de Responsável</span>
+                </a>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <button type="button" class="sidebar-toggle" id="sidebar-toggle" aria-label="Recolher ou expandir menu" aria-controls="sidebar" aria-expanded="true">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M3 12h18"/><path d="M3 18h18"/></svg>
+                </button>
+
+                <h1 class="page-title">{% block page_title %}Coordenação Geral{% endblock %}</h1>
+
+                <div class="topbar-actions">
+                    {% block header_actions %}{% endblock %}
+                </div>
+            </header>
+
+            {% if messages %}
+                <div class="messages" role="status" aria-live="polite">
+                    {% for message in messages %}
+                        <div class="message message-{{ message.tags|default:'info' }}">
+                            <span>{{ message }}</span>
+                            <button type="button" class="message-close" aria-label="Fechar mensagem">&times;</button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script src="{% static 'js/lote.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

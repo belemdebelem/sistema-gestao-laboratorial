@@ -1,0 +1,153 @@
+{% extends "inventario/base.html" %}
+
+{% block title %}Controle de Saída{% endblock %}
+{% block page_title %}Controle de Saída{% endblock %}
+
+{% block content %}
+    <form id="lote-form" method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="itens" id="itens-json">
+
+        <section class="panel">
+            <div class="form-grid">
+                <div class="field">
+                    <label for="reagente">Nome do reagente</label>
+                    <input type="text" id="reagente" name="reagente" list="reagentes-list" maxlength="150" required autocomplete="off">
+                    <datalist id="reagentes-list">
+                        {% for reagente in reagentes %}
+                            <option value="{{ reagente }}"></option>
+                        {% endfor %}
+                    </datalist>
+                </div>
+                <div class="field">
+                    <label for="requisitante">Requisitante</label>
+                    <input type="text" id="requisitante" name="requisitante" maxlength="100" required>
+                </div>
+                <div class="field">
+                    <label for="unidade">Unidade</label>
+                    <input type="text" id="unidade" name="unidade" maxlength="30" required>
+                </div>
+                <div class="field">
+                    <label for="quantidade">Quantidade</label>
+                    <input type="number" id="quantidade" name="quantidade" min="1" required>
+                </div>
+
+                <div class="field">
+                    <label for="coordenacao">Coordenação</label>
+                    <select id="coordenacao" name="coordenacao" required>
+                        <option value="">Selecione</option>
+                        {% for valor, rotulo in coordenacoes %}
+                            <option value="{{ valor }}">{{ rotulo }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="controlador">Controlador</label>
+                    <select id="controlador" name="controlador" required>
+                        <option value="">Selecione</option>
+                        {% for valor, rotulo in controladores %}
+                            <option value="{{ valor }}">{{ rotulo }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="data_saida">Data de Saída</label>
+                    <input type="date" id="data_saida" name="data_saida" required>
+                </div>
+                <div class="field">
+                    <label for="observacoes">Observações</label>
+                    <input type="text" id="observacoes" name="observacoes" maxlength="500">
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-primary" id="lote-limpar">Limpar</button>
+                <button type="button" class="btn btn-primary" id="lote-adicionar">Adicionar</button>
+            </div>
+        </section>
+
+        <section class="table-panel">
+            <div class="table-scroll">
+                <table class="data-table lote-table">
+                    <thead>
+                        <tr>
+                            <th class="col-index">#</th>
+                            <th>Reagente</th>
+                            <th>Requisitante</th>
+                            <th>Unidade</th>
+                            <th>Quantidade</th>
+                            <th>Coordenação</th>
+                            <th>Controlador</th>
+                            <th>Data Saída</th>
+                            <th>Observações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lote-body"></tbody>
+                </table>
+            </div>
+            <p class="table-hint" id="lote-vazio">Nenhum item adicionado ao lote.</p>
+
+            <div class="table-actions">
+                <div class="actions-left">
+                    <button type="button" class="btn btn-danger" id="lote-excluir">Excluir</button>
+                    <button type="button" class="btn btn-secondary" id="lote-editar">Editar</button>
+                </div>
+                <button type="submit" class="btn btn-primary" id="lote-finalizar">Dar Baixa</button>
+            </div>
+        </section>
+    </form>
+
+    {{ itens|json_script:"itens-iniciais" }}
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            new LoteManager({
+                formId: "lote-form",
+                hiddenId: "itens-json",
+                bodyId: "lote-body",
+                emptyId: "lote-vazio",
+                addButtonId: "lote-adicionar",
+                clearButtonId: "lote-limpar",
+                deleteButtonId: "lote-excluir",
+                editButtonId: "lote-editar",
+                finalizeButtonId: "lote-finalizar",
+                showIndex: true,
+                fields: {
+                    reagente: "reagente",
+                    requisitante: "requisitante",
+                    unidade: "unidade",
+                    quantidade: "quantidade",
+                    coordenacao: "coordenacao",
+                    controlador: "controlador",
+                    data_saida: "data_saida",
+                    observacoes: "observacoes"
+                },
+                columns: [
+                    { key: "reagente", label: "Reagente" },
+                    { key: "requisitante", label: "Requisitante" },
+                    { key: "unidade", label: "Unidade" },
+                    { key: "quantidade", label: "Quantidade" },
+                    { key: "coordenacao", label: "Coordenação" },
+                    { key: "controlador", label: "Controlador" },
+                    { key: "data_saida", label: "Data Saída", type: "date" },
+                    { key: "observacoes", label: "Observações" }
+                ],
+                dateFields: ["data_saida"],
+                labels: {
+                    reagente: "Nome do reagente",
+                    requisitante: "Requisitante",
+                    unidade: "Unidade",
+                    quantidade: "Quantidade",
+                    coordenacao: "Coordenação",
+                    controlador: "Controlador",
+                    data_saida: "Data de Saída",
+                    observacoes: "Observações"
+                },
+                initialDataId: "itens-iniciais",
+                requireFields: ["reagente", "requisitante", "unidade", "quantidade", "coordenacao", "controlador", "data_saida"]
+            });
+        });
+    </script>
+{% endblock %}

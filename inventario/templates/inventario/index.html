@@ -1,0 +1,78 @@
+{% extends "inventario/base.html" %}
+
+{% block title %}{{ titulo }}{% endblock %}
+{% block page_title %}{{ titulo }}{% endblock %}
+
+{% block header_actions %}
+    <form class="search-form" method="get" action="{% url 'inventario:index' %}" role="search">
+        <input type="search" name="q" value="{{ busca }}" placeholder="Pesquisar..." aria-label="Pesquisar no estoque">
+        {% if coordenacao_selecionada %}
+            <input type="hidden" name="coord" value="{{ coordenacao_selecionada }}">
+        {% endif %}
+        {% if ordenacao %}
+            <input type="hidden" name="sort" value="{{ ordenacao }}">
+        {% endif %}
+        <button type="submit" class="search-btn" aria-label="Buscar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+    </form>
+    <a class="btn btn-primary btn-compact" href="{{ links.limpar }}">Limpar</a>
+{% endblock %}
+
+{% block content %}
+    <section class="filters-bar" aria-label="Filtros e ordenação">
+        <div class="sort-pills">
+            <a class="pill {% if ordenacao == 'validade' %}is-active{% endif %}" href="{{ links.validade }}">VALIDADE</a>
+            <a class="pill {% if ordenacao == 'alfabetica' %}is-active{% endif %}" href="{{ links.alfabetica }}">ORDEM ALFABÉTICA</a>
+        </div>
+
+        <div class="coord-filters">
+            {% for item in coordenacao_links %}
+                <a class="coord-btn {% if item.ativo %}is-active{% endif %}"
+                   href="{{ item.url }}"
+                   aria-label="Filtrar por {{ item.rotulo }}">
+                    {{ item.rotulo|upper }}
+                </a>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="table-panel">
+        <div class="table-scroll">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th class="col-index">#</th>
+                        <th>Reagente</th>
+                        <th>FISPQ</th>
+                        <th>Estante</th>
+                        <th>Coordenação</th>
+                        <th>Unidade</th>
+                        <th>Validade</th>
+                        <th>Quantidade</th>
+                        <th>Controlador</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for substancia in substancias %}
+                        <tr>
+                            <td class="col-index">{{ forloop.counter }}</td>
+                            <td>{{ substancia.reagente }}</td>
+                            <td>{{ substancia.fispq }}</td>
+                            <td>{{ substancia.armario_estante }}</td>
+                            <td>{{ substancia.get_coordenacao_display }}</td>
+                            <td>{{ substancia.unidade }}</td>
+                            <td>{{ substancia.validade|date:"d/m/Y" }}</td>
+                            <td>{{ substancia.quantidade }}</td>
+                            <td>{{ substancia.get_controlador_display }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="9" class="empty-state">Nenhuma substância encontrada para os filtros selecionados.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}
