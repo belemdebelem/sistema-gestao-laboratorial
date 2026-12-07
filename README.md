@@ -16,7 +16,7 @@
 
 ## Sobre o projeto
 
-O **Sistema de Gestão Laboratorial** é uma aplicação web monolítica desenvolvida em **Django** como projeto de portfólio. O sistema simula o fluxo de controle de substâncias químicas entre um almoxarifado central e coordenações de pesquisa, cobrindo cadastro de reagentes, entradas em lote, saídas com baixa automática de estoque, filtros e gestão de responsáveis técnicos.
+O **Sistema de Gestão Laboratorial** é uma aplicação web monolítica desenvolvida em **Django** a partir do meu período de estágio no Museu Paraense Emílio Goeldi. O sistema simula o fluxo de controle de substâncias químicas entre um almoxarifado central e coordenações de pesquisa, cobrindo cadastro de reagentes, entradas em lote, saídas com baixa automática de estoque, filtros e gestão de responsáveis técnicos.
 
 O projeto foi construído a partir de uma necessidade real de organização de inventário laboratorial, mas utiliza **apenas dados fictícios e anonimizados**. Não há vínculo oficial com o Museu Paraense Emílio Goeldi nem exposição de informações internas.
 
